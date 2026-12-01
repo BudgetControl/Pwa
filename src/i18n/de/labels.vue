@@ -1,5 +1,9 @@
 <script>
 export default {
+    weekly_forecast: 'Prognostizierter Saldo',
+    weekly_balance: 'Saldo zum Wochenende',
+    weekly_balance_hint: 'Saldo der einbezogenen Wallets. Prognosen berücksichtigen geplante Buchungen ab dem aktuellen Monat und fällige Raten.',
+    weekly_balance_unavailable: 'Saldo nicht verfügbar',
     sign_in_with: 'Anmelden mit',
     or_sign_in_with_credentials: 'Oder mit Zugangsdaten anmelden',
     sign_up_with: 'Registrieren mit',

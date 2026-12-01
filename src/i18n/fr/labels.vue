@@ -1,5 +1,9 @@
 <script>
 export default {
+    weekly_forecast: 'Solde prévu',
+    weekly_balance: 'Solde de fin de semaine',
+    weekly_balance_hint: 'Solde des portefeuilles inclus. Les prévisions incluent les opérations prévues depuis le mois en cours et les échéances à payer.',
+    weekly_balance_unavailable: 'Solde indisponible',
     sign_in_with: 'Se connecter avec',
     or_sign_in_with_credentials: 'Ou se connecter avec les identifiants',
     sign_up_with: 'S\'inscrire avec',

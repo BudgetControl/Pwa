@@ -15,7 +15,21 @@
                 </div>
             </div>
 
-            <div v-for="(entry, i) in entries" :key="i">
+            <div v-for="(entry, i) in entries" :key="entry.id || i">
+                <div v-if="shouldShowWeekSummary(i)" class="weekly-summary" data-testid="weekly-summary"
+                    :aria-busy="weeklyLoading" :title="$t('labels.weekly_balance_hint')">
+                    <span>{{ weekLabel(entry) }}</span>
+                    <span class="weekly-summary-balances">
+                        <span class="weekly-summary-caption">{{ weeklySummary(entry)?.forecast ? $t('labels.weekly_forecast') : $t('labels.weekly_balance') }}</span>
+                        <template v-if="weeklySummary(entry)?.balances.length">
+                            <span v-for="balance in weeklySummary(entry).balances" :key="balance.currency_id"
+                                class="amount weekly-summary-amount" :class="{ 'weekly-summary-negative': balance.total < 0 }">
+                                {{ formatWeeklyBalance(balance) }}
+                            </span>
+                        </template>
+                        <span v-else class="weekly-summary-amount" :aria-label="$t('labels.weekly_balance_unavailable')">—</span>
+                    </span>
+                </div>
                 <div v-if="(entry.planned && actualShowPlanned) || (!entry.planned)"
                     class="container px-4 mx-auto py-3 border border-solid border-slate-100 shadow" :class="[
                         entry.type == 'debit'
@@ -114,9 +128,13 @@ import Action from "@/components/Dropdowns/Action.vue";
 import ConfirmModal from '@/components/GenericComponents/ConfirmModal.vue';
 import CoreService from "../../services/core.service";
 import { useRefreshStore } from "../../storage/refresh";
+import { weekStartForDate, weekRangeLabel } from '../../utils/entry-weeks';
 
 export default {
     props: {
+        showWeeklySummaries: { type: Boolean, default: false },
+        weeklyBalances: { type: Array, default: () => [] },
+        weeklyLoading: { type: Boolean, default: false },
         showPlanned: {
             required: false,
             default: false,
@@ -175,12 +193,36 @@ export default {
         };
     },
     computed: {
+        weeklyBalancesByStart() {
+            return Object.fromEntries(this.weeklyBalances.map(week => [week.week_start, week]));
+        },
         actualShowPlanned() {
             // Se externalShowPlanned è definito, usa quello, altrimenti usa lo stato interno
             return this.externalShowPlanned !== null ? this.externalShowPlanned : this.action.show_planned
         }
     },
     methods: {
+        weeklySummary(entry) {
+            return this.weeklyBalancesByStart[weekStartForDate(entry.date_time)];
+        },
+        weekLabel(entry) {
+            return weekRangeLabel(weekStartForDate(entry.date_time), this.$i18n.locale);
+        },
+        shouldShowWeekSummary(index) {
+            const entry = this.entries[index];
+            if (!this.showWeeklySummaries || this.isModel || (entry.planned && !this.actualShowPlanned)) return false;
+            const week = weekStartForDate(entry.date_time);
+            if (!week) return false;
+            for (let previous = index - 1; previous >= 0; previous--) {
+                if (!this.entries[previous].planned || this.actualShowPlanned) {
+                    return weekStartForDate(this.entries[previous].date_time) !== week;
+                }
+            }
+            return true;
+        },
+        formatWeeklyBalance(balance) {
+            return `${new Intl.NumberFormat(this.$i18n.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(balance.total)} ${balance.symbol}`;
+        },
         async deleteItem(index) {
             const isPlanned = this.isPlanned
             const isModel = this.isModel
@@ -189,12 +231,13 @@ export default {
             if (userConfirmed) {
                 const entryUuid = this.entries[index].id
                 if (isModel) {
-                    this.apiService.deleteModel(entryUuid)
+                    await this.apiService.deleteModel(entryUuid)
                 } else {
-                    this.apiService.deleteEntry(entryUuid, isPlanned)
+                    await this.apiService.deleteEntry(entryUuid, isPlanned)
                 }
                 this.refreshApp.set(true)
                 this.deleteItemFromArray(index)
+                this.$emit('entries-changed')
             }
 
         },
@@ -250,13 +293,17 @@ export default {
                     let formattedDate = null
                     if (r.date_time != null) {
                         const date_time = new Date(r.date_time)
-                        formattedDate = date_time.toISOString().slice(0, 19).replace('T', ' ')
+                        formattedDate = new Intl.DateTimeFormat(_this.$i18n.locale, {
+                            year: 'numeric', month: '2-digit', day: '2-digit',
+                            hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+                        }).format(date_time)
                     }
 
                     let info = {
                         uuid: r.uuid,
                         id: r.uuid,
                         date: formattedDate,
+                        date_time: r.date_time,
                         amount: parseFloat(r.amount).toFixed(2) + " " + currency.icon,
                         color_amount: r.amount <= 0 ? "text-red-500" : "text-emerald-500",
                         type_amount: r.amount <= 0 ? "expenses" : "incoming",
@@ -313,5 +360,33 @@ export default {
 <style scoped>
 .transfer-color {
     background-color: #ffe08738;
+}
+.weekly-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 18px;
+    padding: 2px 16px;
+    background: #e5e7eb;
+    color: #475569;
+    font-size: 10px;
+    line-height: 14px;
+}
+.weekly-summary-balances {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+.weekly-summary-amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.weekly-summary-negative { color: #b91c1c; }
+@media (max-width: 380px) {
+    .weekly-summary { padding-inline: 8px; }
+    .weekly-summary-caption { display: none; }
 }
 </style>

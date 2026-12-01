@@ -1,5 +1,9 @@
 <script>
 export default {
+    weekly_forecast: 'Saldo previsto',
+    weekly_balance: 'Saldo al final de semana',
+    weekly_balance_hint: 'Saldo de los monederos incluidos. Las previsiones incluyen movimientos planificados desde el mes actual y cuotas pendientes.',
+    weekly_balance_unavailable: 'Saldo no disponible',
     sign_in_with: 'Iniciar sesión con',
     or_sign_in_with_credentials: 'O inicia sesión con tus credenciales',
     sign_up_with: 'Regístrate con',
