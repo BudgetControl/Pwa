@@ -178,12 +178,26 @@
                             </div>
 
                             <!-- Campo specifico per carte revolving -->
-                            <div v-if="currentWallet.type === 'credit-card-revolving'">
-                                <label class="block text-sm font-medium text-gray-700 mb-2">{{
-                                    $t('labels.credit_card_installement') }}</label>
-                                <input type="number" v-model="currentWallet.installement_value"
+                            <div v-if="currentWallet.type === 'credit-card-revolving'" class="space-y-4">
+                                <label for="wallet-installment-type" class="block text-sm font-medium text-gray-700 mb-2">{{
+                                    $t('labels.installment_type') }}</label>
+                                <select id="wallet-installment-type" v-model="currentWallet.installement_type"
+                                    class="w-full border-0 px-4 py-3 text-slate-600 bg-gray-50 rounded-lg text-sm shadow focus:outline-none focus:ring focus:ring-emerald-200">
+                                    <option value="fixed">{{ $t('labels.installment_fixed') }}</option>
+                                    <option value="percentage">{{ $t('labels.installment_percentage') }}</option>
+                                </select>
+                                <label for="wallet-installment-value" class="block text-sm font-medium text-gray-700 mb-2">{{
+                                    $t(currentWallet.installement_type === 'percentage' ? 'labels.installment_percentage_value' : 'labels.credit_card_installement') }}</label>
+                                <input id="wallet-installment-value" type="number" v-model.number="currentWallet.installement_value"
                                     class="w-full border-0 px-4 py-3 placeholder-slate-300 text-slate-600 bg-gray-50 rounded-lg text-sm shadow focus:outline-none focus:ring focus:ring-emerald-200"
-                                    placeholder="500.00" step="0.01" />
+                                    :placeholder="currentWallet.installement_type === 'percentage' ? '10' : '500.00'"
+                                    min="0.01" :max="currentWallet.installement_type === 'percentage' ? 100 : undefined" step="0.01" required />
+                                <p v-if="currentWallet.installement_type === 'percentage'" class="text-sm text-slate-600">
+                                    {{ $t('labels.installment_percentage_help') }}
+                                </p>
+                                <p v-if="installmentPreview !== null" data-testid="installment-preview" class="text-sm font-medium text-blue-800">
+                                    {{ $t('labels.installment_estimate', { amount: formatCurrency(installmentPreview) }) }}
+                                </p>
                             </div>
                         </div>
 
@@ -337,6 +351,7 @@ export default {
                 closingAccountDate: null,
                 accountPayment: '-1',
                 installement_value: null,
+                installement_type: 'fixed',
                 installement: this.installement_value !== null ? true : false,
                 voucher_value: null,
                 lastUpdate: new Date()
@@ -349,6 +364,16 @@ export default {
         };
     },
     computed: {
+        installmentPreview() {
+            if (this.currentWallet.type !== 'credit-card-revolving') return null;
+            const value = Number(this.currentWallet.installement_value);
+            const percentage = this.currentWallet.installement_type === 'percentage';
+            if (!Number.isFinite(value) || value <= 0 || (percentage && value > 100)) return null;
+            const debt = Math.max(0, -Number(this.currentWallet.balance || 0));
+            const amount = percentage ? debt * value / 100 : value;
+            const capped = Math.min(debt, amount);
+            return Math.round((capped + Number.EPSILON * Math.max(1, capped)) * 100) / 100;
+        },
         syncConfiguredLabel() {
             return this.$i18n.locale === 'it' ? 'Sincronizzazione bancaria configurata' : 'Bank synchronization configured';
         },
@@ -413,11 +438,12 @@ export default {
                     lastUpdate: wallet.updated_at || new Date(),
                     color: wallet.color || '#' + Math.floor(Math.random() * 16777215).toString(16),
                     type: wallet.type || 'bank',
-                    exclude_stats: wallet.exclude_stats || false,
+                    exclude_stats: wallet.exclude_from_stats ?? wallet.exclude_stats ?? false,
                     invoiceDate: wallet.invoice_date || null,
                     closingAccountDate: wallet.closing_date || null,
                     accountPayment: wallet.payment_account || '-1',
                     installement_value: wallet.installement_value || null,
+                    installement_type: wallet.installement_type || 'fixed',
                     voucher_value: wallet.voucher_value || null,
                     uuid: wallet.uuid || null
                 }));
@@ -449,7 +475,8 @@ export default {
                 type: wallet.type || 'bank',
                 color: wallet.color || '#' + Math.floor(Math.random() * 16777215).toString(16),
                 exclude_stats: wallet.exclude_stats || false,
-                currency: wallet.currency || 1
+                currency: wallet.currency || 1,
+                installement_type: wallet.installement_type || 'fixed'
             };
             this.showAddWalletModal = true;
         },
@@ -484,11 +511,12 @@ export default {
                 currency: this.currentWallet.currency,
                 color: this.currentWallet.color,
                 archived: this.currentWallet.archived,
-                exclude_stats: this.currentWallet.exclude_stats,
+                exclude_from_stats: this.currentWallet.exclude_stats,
                 invoice_date: this.currentWallet.invoiceDate,
                 closing_date: this.currentWallet.closingAccountDate,
                 payment_account: this.currentWallet.accountPayment !== '-1' ? this.currentWallet.accountPayment : null,
                 installement_value: this.currentWallet.installement_value,
+                installement_type: this.currentWallet.type === 'credit-card-revolving' ? this.currentWallet.installement_type : 'fixed',
                 voucher_value: this.currentWallet.voucher_value
             };
 
@@ -529,6 +557,15 @@ export default {
                 return false;
             }
 
+            if (this.currentWallet.type === 'credit-card-revolving') {
+                const value = Number(this.currentWallet.installement_value);
+                const percentage = this.currentWallet.installement_type === 'percentage';
+                if (!Number.isFinite(value) || value <= 0 || (percentage && value > 100)) {
+                    alert(this.$t(percentage ? 'messages.wallet.installment_percentage' : 'messages.wallet.installment'), 'error');
+                    return false;
+                }
+            }
+
             return true;
         },
 
@@ -548,6 +585,7 @@ export default {
                 closingAccountDate: null,
                 accountPayment: '-1',
                 installement_value: null,
+                installement_type: 'fixed',
                 voucher_value: null,
                 lastUpdate: new Date()
             };
