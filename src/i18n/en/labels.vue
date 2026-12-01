@@ -1,5 +1,9 @@
 <script>
 export default {
+    weekly_forecast: 'Forecast balance',
+    weekly_balance: 'Week-end balance',
+    weekly_balance_hint: 'Balance of included wallets. Forecasts include planned movements from the current month and installments due.',
+    weekly_balance_unavailable: 'Balance unavailable',
     sign_in_with: 'Sign in with',
     or_sign_in_with_credentials: 'Or sign in with credentials',
     sign_up_with: 'Sign up with',

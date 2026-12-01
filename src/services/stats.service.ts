@@ -27,6 +27,12 @@ class StatsService extends ApiService {
         return response.data;
     }
 
+    async weeklyBalances(weeks: string[], wallet: string | null = null) {
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        const response = await this.instance.post('/api/stats/weekly-balances', { weeks, wallet, timezone });
+        return response.data;
+    }
+
     async debits() {
         const response = await this.instance.get('/api/stats/debits');
         return response.data;

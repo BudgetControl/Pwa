@@ -14,6 +14,10 @@
     <EntriesTable 
       ref="entry" 
       :external-show-planned="action.show_planned"
+      :show-weekly-summaries="true"
+      :weekly-balances="weeklyBalances"
+      :weekly-loading="weeklyLoading"
+      @entries-changed="invoke"
       @toggle-planned="handleTogglePlanned">
       
       <!-- Inietta il CheckboxButton tramite slot -->
@@ -42,6 +46,8 @@ import Paginator from "../GenericComponents/Paginator.vue";
 import { useAppSettings } from '../../storage/settings.store';
 import CoreService from "../../services/core.service";
 import CheckboxButton from "../Button/CheckboxButton.vue";
+import StatsService from '../../services/stats.service';
+import { entryWeeks } from '../../utils/entry-weeks';
 
 export default {
   props: {
@@ -66,6 +72,9 @@ export default {
       filter: "",
       wallet: 0,
       entries: [],
+      weeklyBalances: [],
+      weeklyLoading: false,
+      loadVersion: 0,
       selected: {
         wallet: 0
       },
@@ -91,8 +100,14 @@ export default {
   mounted() {
     this.invoke()
   },
+  beforeUnmount() {
+    this.loadVersion++;
+  },
   methods: {
     async invoke() {
+      const version = ++this.loadVersion;
+      this.weeklyBalances = [];
+      this.weeklyLoading = true;
       const currentPage = this.appSettings.settings.current_page
       const filter = `?per_page=30&page=${currentPage}` + this.filterQueryString(this.$route.query) + "&filters[planned]=0";
       const filterPlannedEntry = `?per_page=30&page=${currentPage}&filters[planned]=1`;
@@ -103,6 +118,7 @@ export default {
           coreService.getEntry(filterPlannedEntry),
           coreService.getEntry(filter),
         ]);
+        if (version !== this.loadVersion) return;
 
         let plannedEntries = plannedRes.data;
         let regularEntries = regularRes.data;
@@ -115,16 +131,26 @@ export default {
           entries = regularEntries.concat(plannedEntries);
         }
 
-        if (entries.length > 0) {
-          entries.sort((a, b) => new Date(b.date_time) - new Date(a.date_time));
-          this.$refs.entry.buildEntriesTable(entries);
-        }
+        entries.sort((a, b) => new Date(b.date_time) - new Date(a.date_time));
+        this.$refs.entry.buildEntriesTable(entries);
 
         if (this.$refs._paginator !== undefined) {
-          this.$refs._paginator.hasMorePage = this.currentPage < regularRes.last_page;
+          this.$refs._paginator.pagination.hasMorePage = currentPage < regularRes.last_page;
+        }
+        const weeks = entryWeeks(entries);
+        if (weeks.length > 0) {
+          try {
+            const wallet = this.$route.query.filter_wallet;
+            const summaries = await new StatsService().weeklyBalances(weeks, typeof wallet === 'string' ? wallet : null);
+            if (version === this.loadVersion) this.weeklyBalances = summaries.weeks || [];
+          } catch (error) {
+            console.error('Errore durante il recupero dei saldi settimanali:', error);
+          }
         }
       } catch (error) {
         console.error('Errore durante il recupero delle entries:', error);
+      } finally {
+        if (version === this.loadVersion) this.weeklyLoading = false;
       }
 
     },

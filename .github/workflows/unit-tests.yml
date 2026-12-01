@@ -1,0 +1,21 @@
+name: Unit tests
+on:
+  pull_request:
+    branches: [master, develop]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npm test
+        env:
+          TZ: Europe/Rome
