@@ -34,6 +34,7 @@ export default {
         closing_date: 'Veuillez choisir une date de clôture',
         payment_account: 'Veuillez choisir un compte de paiement',
         installment: 'Veuillez choisir une valeur de versement',
+        installment_percentage: 'Saisissez un pourcentage supérieur à 0 et inférieur ou égal à 100.',
         voucher_value: 'Veuillez saisir une valeur du bon',
     },
     workspace: {

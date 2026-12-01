@@ -34,6 +34,7 @@ export default {
         closing_date: 'Bitte wähle ein Abschlussdatum aus',
         payment_account: 'Bitte wähle ein Zahlungskonto aus',
         installment: 'Bitte wähle einen Ratenwert aus',
+        installment_percentage: 'Gib einen Prozentsatz größer als 0 und höchstens 100 ein.',
         voucher_value: 'Bitte gib einen Gutscheinwert ein',
     },
     workspace: {
