@@ -175,6 +175,7 @@ export default {
         title: 'Report PDF delle entrate, spese e debiti',
         year: 'Anno',
         month: 'Mese',
+        language: 'Lingua del report',
         download: 'Scarica PDF',
         error: 'Impossibile scaricare il report. Riprova.',
     },

@@ -175,6 +175,7 @@ export default {
         title: 'Income, expense and debt PDF report',
         year: 'Year',
         month: 'Month',
+        language: 'Report language',
         download: 'Download PDF',
         error: 'Could not download the report. Try again.',
     },

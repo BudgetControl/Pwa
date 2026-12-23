@@ -20,8 +20,8 @@ describe('expense PDF download', () => {
     vi.unstubAllGlobals();
   });
 
-  function render() {
-    const i18n = createI18n({ legacy: false, locale: 'it' });
+  function render(locale = 'it') {
+    const i18n = createI18n({ legacy: false, locale });
     i18n.global.setMissingHandler((_, key) => key);
     return mount(ExpenseReportDownload, { global: { plugins: [i18n] } });
   }
@@ -45,6 +45,31 @@ describe('expense PDF download', () => {
     expect(request.mock.calls).toEqual([['2026-12', 'it'], ['2025', 'it']]);
     expect(files).toEqual(['budgetcontrol-report-2026-12.pdf', 'budgetcontrol-report-2025.pdf']);
     wrapper.unmount();
+  });
+
+  it('downloads the report in the app language or in the chosen one', async () => {
+    vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:report'), revokeObjectURL: vi.fn() });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    request.mockResolvedValue(new Blob(['%PDF-'], { type: 'application/pdf' }));
+
+    const wrapper = render('fr-FR');
+    const language = wrapper.get('[data-test="report-language"]');
+    expect((language.element as HTMLSelectElement).value).toBe('fr');
+    expect(language.findAll('option').map((option) => option.element.value)).toEqual(['it', 'en', 'de', 'es', 'fr']);
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    await language.setValue('de');
+    await wrapper.get('form').trigger('submit');
+    await flushPromises();
+    wrapper.unmount();
+
+    // An app language without a report translation falls back to English.
+    const unsupported = render('pt');
+    await unsupported.get('form').trigger('submit');
+    await flushPromises();
+    unsupported.unmount();
+
+    expect(request.mock.calls.map((call) => call[1])).toEqual(['fr', 'de', 'en']);
   });
 
   it('shows a retryable error when the request fails', async () => {

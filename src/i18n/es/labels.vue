@@ -174,6 +174,7 @@ export default {
         title: 'Informe PDF de ingresos, gastos y deudas',
         year: 'Año',
         month: 'Mes',
+        language: 'Idioma del informe',
         download: 'Descargar PDF',
         error: 'No se pudo descargar el informe. Inténtalo de nuevo.',
     },

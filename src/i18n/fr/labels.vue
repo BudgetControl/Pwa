@@ -174,6 +174,7 @@ export default {
         title: 'Rapport PDF des revenus, dépenses et dettes',
         year: 'Année',
         month: 'Mois',
+        language: 'Langue du rapport',
         download: 'Télécharger le PDF',
         error: 'Le rapport n’a pas pu être téléchargé. Réessayez.',
     },

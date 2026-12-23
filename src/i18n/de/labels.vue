@@ -174,6 +174,7 @@ export default {
         title: 'PDF-Bericht für Einnahmen, Ausgaben und Schulden',
         year: 'Jahr',
         month: 'Monat',
+        language: 'Sprache des Berichts',
         download: 'PDF herunterladen',
         error: 'Der Bericht konnte nicht heruntergeladen werden. Versuche es erneut.',
     },

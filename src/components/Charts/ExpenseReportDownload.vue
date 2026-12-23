@@ -21,6 +21,12 @@
             :disabled="year === currentYear && index >= currentMonth">{{ name }}</option>
         </select>
       </label>
+      <label class="flex flex-col gap-1">
+        {{ t('labels.expense_report.language') }}
+        <select v-model="language" class="form-select rounded" data-test="report-language" :disabled="loading">
+          <option v-for="name, code in reportLanguages" :key="code" :value="code">{{ name }}</option>
+        </select>
+      </label>
       <button type="submit" class="rounded bg-emerald-700 px-4 py-2 font-semibold text-white disabled:opacity-60"
         :disabled="loading">
         {{ t(loading ? 'labels.loading' : 'labels.expense_report.download') }}
@@ -46,6 +52,17 @@ const month = ref(currentMonth);
 const loading = ref(false);
 const failed = ref(false);
 
+// Languages the PDF report is available in; it defaults to the language of the app.
+const reportLanguages: Record<string, string> = {
+  it: 'Italiano', en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français',
+};
+const appLanguage = () => {
+  const code = String(locale.value).split('-')[0].toLowerCase();
+  return code in reportLanguages ? code : 'en';
+};
+const language = ref(appLanguage());
+watch(locale, () => { language.value = appLanguage(); });
+
 const monthNames = computed(() => {
   const format = new Intl.DateTimeFormat(locale.value, { month: 'long' });
   return Array.from({ length: 12 }, (_, index) => format.format(new Date(2000, index, 15)));
@@ -64,7 +81,7 @@ async function download() {
   const filename = `budgetcontrol-report-${period}.pdf`;
 
   try {
-    const pdf = await new StatsService().expenseReport(period, locale.value.split('-')[0]);
+    const pdf = await new StatsService().expenseReport(period, language.value);
     if (Capacitor.isNativePlatform()) {
       await sharePdf(pdf, filename);
     } else {
