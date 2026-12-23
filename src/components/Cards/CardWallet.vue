@@ -1,4 +1,5 @@
 <template>
+    <div class="relative mr-4">
     <router-link :to="'/app/entries?filter_planned=0&filter_wallet=' + statIdWallet" v-slot="{ href, navigate, isActive }">
         <a :href="href" @click="navigate"
             :class="[
@@ -7,7 +8,7 @@
                     : '',
             ]">
             <div
-                class="px-4 flex-1 rounded border border-solid border-slate-100 block p-4 shadow-lg mr-4" 
+                class="px-4 flex-1 rounded border border-solid border-slate-100 block p-4 shadow-lg"
                 :style="'background-color:'+statColor"
                 >
                 <span
@@ -19,10 +20,16 @@
 
         </a>
     </router-link>
+    <button v-if="syncAvailable" type="button" class="absolute top-1 right-2 p-2 text-slate-700 disabled:opacity-50"
+        :disabled="syncing" :title="syncLabel" :aria-label="syncLabel" @click="$emit('sync')">
+        <i :class="['fas', 'fa-sync-alt', { 'fa-spin': syncing }]" aria-hidden="true"></i>
+    </button>
+    </div>
 </template>
 <script>
 export default {
     name: "card-stats",
+    emits: ['sync'],
     props: {
         statTitle: {
             type: String,
@@ -46,6 +53,9 @@ export default {
             type: String,
             default: "€",
         },
+        syncAvailable: { type: Boolean, default: false },
+        syncing: { type: Boolean, default: false },
+        syncLabel: { type: String, default: 'Sync wallet' },
     },
 };
 </script>

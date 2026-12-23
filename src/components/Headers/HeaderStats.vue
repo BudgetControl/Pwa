@@ -1,11 +1,13 @@
 <template>
   <!-- Header -->
   <div class="relative bg-emerald-600 pb-32 pt-12">
+    <AlertModal ref="syncAlert" />
     <div class="px-1 md:px-10 mx-auto w-full">
       <div id="statsWallet">
         <div class="px-2 flex overflow-x-auto mb-2" style="min-height: 100px;">
           <CardWallet v-for="w in wallets" :key="w.id" :statTitle="w.name" :statWallet="w.balance" :statColor="w.color"
-            :statIdWallet="w.uuid" :currency="w.currency"></CardWallet>
+            :statIdWallet="w.uuid" :currency="w.currency" :sync-available="syncedWalletIds.includes(Number(w.id))"
+            :syncing="syncingWalletIds.includes(Number(w.id))" :sync-label="syncLabel" @sync="syncWallet(w.id)"></CardWallet>
         </div>
         <!-- Card stats -->
         <div class="flex overflow-x-auto">
@@ -90,20 +92,28 @@ import CardStats from "@/components/Cards/CardStats.vue";
 import CardWallet from "@/components/Cards/CardWallet.vue";
 import { useRefreshStore } from "../../storage/refresh";
 import StatsService from '../../services/stats.service';
+import ApiService from '../../services/api.service';
+import AlertModal from '../GenericComponents/AlertModal.vue';
+
+class WalletSyncApi extends ApiService {
+  async call(action, data = {}) { return (await this.instance.post('/api/sync/' + action, data)).data; }
+}
 
 export default {
   components: {
-    CardStats, CardWallet
+    CardStats, CardWallet, AlertModal
   },
   setup() {
     const refreshApp = useRefreshStore()
     return {
-      refreshApp
+      refreshApp, syncApi: new WalletSyncApi()
     }
   },
   data() {
     return {
       wallets: [],
+      syncedWalletIds: [],
+      syncingWalletIds: [],
       wallet: {
         statTitle: 0,
         statArrow: "up",
@@ -152,6 +162,9 @@ export default {
       planned: 0
     }
   },
+  computed: {
+    syncLabel() { return this.$i18n.locale === 'it' ? 'Sincronizza wallet' : 'Synchronize wallet'; }
+  },
   mounted() {
     this.refreshApp.$subscribe((mutation, state) => {
       if (state.state === true) {
@@ -162,7 +175,36 @@ export default {
     this.update()
   },
   methods: {
+    async loadSyncWallets() {
+      try {
+        const eligibility = await this.syncApi.call('eligibility');
+        if (!eligibility.eligible) return;
+        const result = await this.syncApi.call('connections');
+        this.syncedWalletIds = (result.wallet_ids || []).map(Number);
+      } catch (error) {
+        this.syncedWalletIds = [];
+      }
+    },
+    async syncWallet(id) {
+      const walletId = Number(id);
+      if (this.syncingWalletIds.includes(walletId)) return;
+      this.syncingWalletIds.push(walletId);
+      try {
+        const result = await this.syncApi.call('sync', { account_id: walletId });
+        const partial = result.balance_updated === false;
+        const message = this.$i18n.locale === 'it'
+          ? (partial ? 'Movimenti sincronizzati; saldo bancario non allineato.' : 'Wallet sincronizzato.')
+          : (partial ? 'Transactions synchronized; bank balance was not aligned.' : 'Wallet synchronized.');
+        this.$refs.syncAlert.show(message, partial ? 'error' : 'success');
+        this.update();
+      } catch (error) {
+        this.$refs.syncAlert.show(error.response?.data?.error || (this.$i18n.locale === 'it' ? 'Sincronizzazione non riuscita.' : 'Synchronization failed.'), 'error');
+      } finally {
+        this.syncingWalletIds = this.syncingWalletIds.filter(value => value !== walletId);
+      }
+    },
     update() {
+      this.loadSyncWallets()
       this.getMonthIncoming()
       this.getMonthexpenses()
       this.getWallet()
