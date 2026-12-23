@@ -23,6 +23,17 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
   <meta name="theme-color" content="#10b981" />
+  <script>
+    // Apply the saved theme before rendering to avoid a light flash on startup.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('budgetcontrol-theme'); } catch (e) { /* Use system default. */ }
+      var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0f172a');
+    })();
+  </script>
   <link rel="shortcut icon" href="<%= BASE_URL %>favicon.ico" />
   <link rel="apple-touch-icon" href="<%= BASE_URL %>apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />

@@ -19,6 +19,7 @@
 </template>
 
 <script>
+import { chartTextColor, chartGridColor } from "@/utils/chart-theme";
 import {
   Chart,
   BarController,
@@ -83,7 +84,7 @@ export default {
               title: {
                 display: false,
                 text: "Entries stats",
-                color: "black",
+                color: chartTextColor,
               },
               legend: {
                 display: false,
@@ -95,19 +96,19 @@ export default {
             scales: {
               x: {
                 grid: {
-                  color: "rgba(255, 255, 255, 0.2)",
+                  color: chartGridColor,
                 },
                 ticks: {
                   display: false,
-                  color: "black",
+                  color: chartTextColor,
                 },
               },
               y: {
                 grid: {
-                  color: "rgba(255, 255, 255, 0.2)",
+                  color: chartGridColor,
                 },
                 ticks: {
-                  color: "black",
+                  color: chartTextColor,
                 },
               },
             },

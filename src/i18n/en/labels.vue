@@ -1,5 +1,9 @@
 <script>
 export default {
+    appearance: 'Appearance',
+    theme_system: 'Automatic (device)',
+    theme_light: 'Light',
+    theme_dark: 'Dark',
     weekly_forecast: 'Forecast balance',
     weekly_balance: 'Week-end balance',
     weekly_balance_hint: 'Balance of included wallets. Forecasts include planned movements from the current month and installments due.',

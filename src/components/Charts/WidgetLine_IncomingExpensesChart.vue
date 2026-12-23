@@ -22,6 +22,7 @@
 </template>
 
 <script>
+import { chartTextColor } from "@/utils/chart-theme";
 import {
   Chart,
   LineController,
@@ -84,11 +85,11 @@ export default {
               title: {
                 display: false,
                 text: "Entries stats",
-                color: "black",
+                color: chartTextColor,
               },
               legend: {
                 labels: {
-                  color: "black",
+                  color: chartTextColor,
                   display: false,
                 },
                 align: "center",

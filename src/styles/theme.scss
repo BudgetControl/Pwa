@@ -1,0 +1,61 @@
+// Neutral utility palette shared by existing pages, dropdowns and teleported modals.
+:root {
+  --app-background: #f1f5f9;
+  --app-surface: #fff;
+  --app-text: #334155;
+}
+html.dark {
+  --app-background: #0f172a;
+  --app-surface: #1e293b;
+  --app-text: #e2e8f0;
+  --ion-background-color: #0f172a;
+  --ion-background-color-rgb: 15, 23, 42;
+  --ion-text-color: #e2e8f0;
+  --ion-text-color-rgb: 226, 232, 240;
+  --ion-item-background: #1e293b;
+  --ion-toolbar-background: #1e293b;
+
+  .bg-white { background-color: var(--app-surface); }
+  @each $family in "slate", "gray" {
+    @each $shade in 50, 100, 200 {
+      .bg-#{$family}-#{$shade} { background-color: var(--app-background); }
+      .hover\:bg-#{$family}-#{$shade}:hover { background-color: #334155; }
+    }
+    .bg-#{$family}-300 { background-color: #475569; }
+    @each $shade in 600, 700, 800, 900 {
+      .text-#{$family}-#{$shade} { color: var(--app-text); }
+    }
+    @each $shade in 400, 500 {
+      .text-#{$family}-#{$shade} { color: #94a3b8; }
+      .hover\:text-#{$family}-#{$shade}:hover { color: #cbd5e1; }
+    }
+    @each $shade in 50, 100, 200, 300 {
+      .border-#{$family}-#{$shade} { border-color: #475569; }
+    }
+  }
+  .text-black { color: #f1f5f9; }
+  .hover\:bg-white:hover { background-color: #334155; }
+  .hover\:text-black:hover { color: #f1f5f9; }
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']):not([type='button']):not([type='submit']),
+  select, textarea {
+    background-color: var(--app-surface);
+    color: var(--app-text);
+    border-color: #475569;
+    &::placeholder { color: #94a3b8; }
+  }
+  .dp__theme_light, .dp__theme_dark {
+    --dp-background-color: #1e293b;
+    --dp-text-color: #e2e8f0;
+    --dp-hover-color: #334155;
+    --dp-hover-text-color: #f1f5f9;
+    --dp-border-color: #475569;
+    --dp-menu-border-color: #475569;
+    --dp-icon-color: #94a3b8;
+    --dp-disabled-color: #334155;
+    --dp-disabled-color-text: #94a3b8;
+  }
+}
+body {
+  background-color: var(--app-background);
+  color: var(--app-text);
+}

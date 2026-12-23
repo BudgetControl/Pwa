@@ -10,6 +10,13 @@ import '@ionic/vue/css/core.css';         // Base styles
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./assets/styles/tailwind.css";
 import "./assets/styles/custom.scss";
+import "./styles/theme.scss";
+import { useTheme } from "./composables/useTheme";
+
+import { initializeChartTheme } from "./utils/chart-theme";
+
+useTheme().initializeTheme();
+initializeChartTheme();
 
 // mouting point for the whole app
 import App from "./App.vue";

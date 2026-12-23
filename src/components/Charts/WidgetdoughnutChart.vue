@@ -21,6 +21,7 @@
 </template>
 
 <script>
+import { chartTextColor } from "@/utils/chart-theme";
 import {
   Chart,
   DoughnutController,
@@ -95,7 +96,7 @@ export default {
                 borderColor: 'black',
                 borderRadius: 25,
                 borderWidth: 2,
-                color: 'black',
+                color: chartTextColor,
                 display: false,
 
                 font: {

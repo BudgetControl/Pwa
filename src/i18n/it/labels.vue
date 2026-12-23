@@ -1,5 +1,9 @@
 <script>
 export default {
+    appearance: 'Aspetto',
+    theme_system: 'Automatico (dispositivo)',
+    theme_light: 'Chiaro',
+    theme_dark: 'Scuro',
     weekly_forecast: 'Saldo previsto',
     weekly_balance: 'Saldo fine settimana',
     weekly_balance_hint: 'Saldo dei wallet inclusi. Le previsioni considerano i movimenti pianificati dal mese corrente e le rate in scadenza.',

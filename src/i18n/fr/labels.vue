@@ -1,5 +1,9 @@
 <script>
 export default {
+    appearance: 'Apparence',
+    theme_system: 'Automatique (appareil)',
+    theme_light: 'Clair',
+    theme_dark: 'Sombre',
     weekly_forecast: 'Solde prévu',
     weekly_balance: 'Solde de fin de semaine',
     weekly_balance_hint: 'Solde des portefeuilles inclus. Les prévisions incluent les opérations prévues depuis le mois en cours et les échéances à payer.',
