@@ -52,7 +52,7 @@ describe('Wallet synchronization in the header', () => {
     });
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.unstubAllGlobals(); });
 
   it('shows the sync action only on linked wallets and reconnect on expired ones', async () => {
     const wrapper = await render();

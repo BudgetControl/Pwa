@@ -1,6 +1,17 @@
 import { vi } from 'vitest';
 import { config } from '@vue/test-utils';
 
+// Node 25+ ships its own global localStorage/sessionStorage, which vitest keeps
+// instead of the jsdom ones: without --localstorage-file they lack clear(), setItem()...
+const { window: jsdomWindow } = (globalThis as any).jsdom;
+for (const name of ['localStorage', 'sessionStorage'] as const) {
+  Object.defineProperty(globalThis, name, {
+    configurable: true,
+    writable: true,
+    value: jsdomWindow[name],
+  });
+}
+
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
