@@ -172,7 +172,7 @@ export default {
     monthly: 'Mensile',
     yearly: 'Annuale',
     expense_report: {
-        title: 'Report PDF delle spese',
+        title: 'Report PDF delle entrate, spese e debiti',
         year: 'Anno',
         month: 'Mese',
         download: 'Scarica PDF',

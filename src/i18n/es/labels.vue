@@ -171,7 +171,7 @@ export default {
     weekly: 'Semanal',
     monthly: 'Mensual',
     expense_report: {
-        title: 'Informe PDF de gastos',
+        title: 'Informe PDF de ingresos, gastos y deudas',
         year: 'Año',
         month: 'Mes',
         download: 'Descargar PDF',

@@ -172,7 +172,7 @@ export default {
     monthly: 'Monthly',
     yearly: 'Yearly',
     expense_report: {
-        title: 'Expense PDF report',
+        title: 'Income, expense and debt PDF report',
         year: 'Year',
         month: 'Month',
         download: 'Download PDF',

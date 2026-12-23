@@ -43,7 +43,7 @@ describe('expense PDF download', () => {
     await flushPromises();
 
     expect(request.mock.calls).toEqual([['2026-12', 'it'], ['2025', 'it']]);
-    expect(files).toEqual(['budgetcontrol-expenses-2026-12.pdf', 'budgetcontrol-expenses-2025.pdf']);
+    expect(files).toEqual(['budgetcontrol-report-2026-12.pdf', 'budgetcontrol-report-2025.pdf']);
     wrapper.unmount();
   });
 

@@ -61,7 +61,7 @@ async function download() {
   const period = frequency.value === 'month'
     ? `${year.value}-${String(month.value).padStart(2, '0')}`
     : String(year.value);
-  const filename = `budgetcontrol-expenses-${period}.pdf`;
+  const filename = `budgetcontrol-report-${period}.pdf`;
 
   try {
     const pdf = await new StatsService().expenseReport(period, locale.value.split('-')[0]);

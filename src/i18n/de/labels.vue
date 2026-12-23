@@ -171,7 +171,7 @@ export default {
     weekly: 'Wöchentlich',
     monthly: 'Monatlich',
     expense_report: {
-        title: 'Ausgabenbericht als PDF',
+        title: 'PDF-Bericht für Einnahmen, Ausgaben und Schulden',
         year: 'Jahr',
         month: 'Monat',
         download: 'PDF herunterladen',
