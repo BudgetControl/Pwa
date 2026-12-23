@@ -170,6 +170,13 @@ export default {
     daily: 'Diario',
     weekly: 'Semanal',
     monthly: 'Mensual',
+    expense_report: {
+        title: 'Informe PDF de gastos',
+        year: 'Año',
+        month: 'Mes',
+        download: 'Descargar PDF',
+        error: 'No se pudo descargar el informe. Inténtalo de nuevo.',
+    },
     yearly: 'Anual',
     one_shot: 'Única vez',
     recursive: 'Recurrente',

@@ -170,6 +170,13 @@ export default {
     daily: 'Quotidien',
     weekly: 'Hebdomadaire',
     monthly: 'Mensuel',
+    expense_report: {
+        title: 'Rapport PDF des dépenses',
+        year: 'Année',
+        month: 'Mois',
+        download: 'Télécharger le PDF',
+        error: 'Le rapport n’a pas pu être téléchargé. Réessayez.',
+    },
     yearly: 'Annuel',
     one_shot: 'Ponctuel',
     recursive: 'Récurrent',

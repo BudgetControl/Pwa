@@ -2,6 +2,18 @@ import ApiService from './api.service';
 
 class StatsService extends ApiService {
 
+    async expenseReport(period: string, locale: string): Promise<Blob> {
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        const response = await this.instance.get('/api/stats/reports/expenses', {
+            params: { period, locale, timezone },
+            responseType: 'blob',
+        });
+        if (!(response.data instanceof Blob) || response.data.type !== 'application/pdf' || response.data.size === 0) {
+            throw new Error('Invalid PDF response');
+        }
+        return response.data;
+    }
+
     async incoming(params) {
         const response = await this.instance.get('/api/stats/incoming' + params);
         return response.data;

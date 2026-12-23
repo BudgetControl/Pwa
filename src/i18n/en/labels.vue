@@ -171,6 +171,13 @@ export default {
     weekly: 'Weekly',
     monthly: 'Monthly',
     yearly: 'Yearly',
+    expense_report: {
+        title: 'Expense PDF report',
+        year: 'Year',
+        month: 'Month',
+        download: 'Download PDF',
+        error: 'Could not download the report. Try again.',
+    },
     one_shot: 'One time',
     recursive: 'Recurring',
     or_nsert_new_tag_name: 'Or enter a new tag name',

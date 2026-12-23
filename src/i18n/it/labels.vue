@@ -171,6 +171,13 @@ export default {
     weekly: 'Settimanale',
     monthly: 'Mensile',
     yearly: 'Annuale',
+    expense_report: {
+        title: 'Report PDF delle spese',
+        year: 'Anno',
+        month: 'Mese',
+        download: 'Scarica PDF',
+        error: 'Impossibile scaricare il report. Riprova.',
+    },
     one_shot: 'Una tantum',
     recursive: 'Ricorrente',
     or_nsert_new_tag_name: 'Oppure inserisci un nuovo nome TAG',

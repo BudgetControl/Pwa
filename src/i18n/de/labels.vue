@@ -170,6 +170,13 @@ export default {
     daily: 'Täglich',
     weekly: 'Wöchentlich',
     monthly: 'Monatlich',
+    expense_report: {
+        title: 'Ausgabenbericht als PDF',
+        year: 'Jahr',
+        month: 'Monat',
+        download: 'PDF herunterladen',
+        error: 'Der Bericht konnte nicht heruntergeladen werden. Versuche es erneut.',
+    },
     yearly: 'Jährlich',
     one_shot: 'Einmalig',
     recursive: 'Wiederkehrend',

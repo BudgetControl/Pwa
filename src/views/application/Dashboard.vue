@@ -8,6 +8,7 @@
       <MenuButton :path="'/app/search'" :label="$t('labels.search')" />
     </HeaderMenu>
     <div class="mt-10">
+      <ExpenseReportDownload class="mb-4" />
 
       <div v-if="isMobile">
         <DashboardMobile />
@@ -29,6 +30,7 @@ import { useAppSettings } from '../../storage/settings.store';
 import { useAuthStore } from "../../storage/auth-token.store";
 import DashboardDesktop from "./dashboards/DashboardDesktop.vue";
 import DashboardMobile from "./dashboards/DashboardMobile.vue";
+import ExpenseReportDownload from "../../components/Charts/ExpenseReportDownload.vue";
 import { libs } from "../../libs";
 
 export default {
@@ -37,7 +39,8 @@ export default {
     HeaderMenu,
     MenuButton,
     DashboardDesktop,
-    DashboardMobile
+    DashboardMobile,
+    ExpenseReportDownload
   },
   setup() {
     const settingsStore = useAppSettings()
