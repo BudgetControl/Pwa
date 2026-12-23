@@ -43,6 +43,10 @@
                             {{ wallet.name }}
                             <i v-if="syncedWalletIds.includes(Number(wallet.id))" class="fas fa-sync-alt ml-2 text-emerald-600 text-sm"
                                 :title="syncConfiguredLabel" role="img" :aria-label="syncConfiguredLabel"></i>
+                            <router-link v-else-if="outOfSyncWalletIds.includes(Number(wallet.id))" to="/app/settings/open-banking"
+                                class="ml-2 text-sm" style="color: #d97706" :title="outOfSyncLabel" :aria-label="outOfSyncLabel">
+                                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                            </router-link>
                         </h3>
                         <div class="flex space-x-2">
                             <button @click="editWallet(wallet)" class="text-blue-500 hover:text-blue-700">
@@ -332,6 +336,7 @@ export default {
         return {
             wallets: [],
             syncedWalletIds: [],
+            outOfSyncWalletIds: [],
             walletFilter: 'active',
             showAddWalletModal: false,
             showDeleteConfirmation: false,
@@ -377,6 +382,9 @@ export default {
         syncConfiguredLabel() {
             return this.$i18n.locale === 'it' ? 'Sincronizzazione bancaria configurata' : 'Bank synchronization configured';
         },
+        outOfSyncLabel() {
+            return this.$i18n.locale === 'it' ? 'Non più sincronizzato: ricollega il conto' : 'No longer synchronized: reconnect the account';
+        },
         filteredWallets() {
             switch (this.walletFilter) {
                 case 'active':
@@ -415,8 +423,10 @@ export default {
                 if (!eligibility.eligible) return;
                 const response = await this.syncApi.call('connections');
                 this.syncedWalletIds = response.wallet_ids || [];
+                this.outOfSyncWalletIds = (response.out_of_sync_wallets || []).map(wallet => wallet.id);
             } catch (error) {
                 this.syncedWalletIds = [];
+                this.outOfSyncWalletIds = [];
             }
         },
         loadWallets() {

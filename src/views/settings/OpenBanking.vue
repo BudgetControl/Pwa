@@ -55,18 +55,19 @@ import ApiService from '../../services/api.service';
 import CoreService from '../../services/core.service';
 import NotificationService from '../../services/notification.service';
 import { useAppSettings } from '../../storage/settings.store';
+import { useRefreshStore } from '../../storage/refresh';
 import AlertModal from '../../components/GenericComponents/AlertModal.vue';
 
 class SyncApi extends ApiService {
   async call(action, data = {}) { return (await this.instance.post('/api/sync/' + action, data)).data; }
 }
 const messages = {
-  it: {intro:'Collega un conto per importare i movimenti.', amex:'American Express non è disponibile in questa versione.', contact:'Contattaci', contactDescription:'Richiedi assistenza per collegare il tuo conto.', requestLabel:'Quale banca vuoi collegare?', send:'Invia richiesta', loading:'Caricamento…', connect:'Collega conto', chooseBank:'Seleziona banca', manualSync:'Sincronizzazione manuale', settings:'Scegli le categorie predefinite per i movimenti non riconosciuti.', bankAccount:'Conto bancario e scadenza consenso', wallet:'Wallet', category:'Categoria predefinita spese', incomeCategory:'Categoria predefinita entrate', model:'Modello', currency:'Valuta', payment:'Metodo di pagamento', from:'Dal giorno', select:'Seleziona', sync:'Sincronizza', noConnections:'Nessun conto collegato.', currencyHint:'Seleziona la stessa valuta del conto bancario.', scheduleHint:'Le impostazioni vengono salvate per la sincronizzazione periodica.', unknownExpiry:'Scadenza non disponibile', requested:'Richiesta inviata.', connected:'Conto collegato.', failed:'Operazione non riuscita. Controlla il collegamento e riprova.', cancelled:'Collegamento annullato. Riparti dalla selezione della banca.', result:'Importati: {imported}; già presenti: {duplicates}; non importabili: {skipped}.'},
-  en: {intro:'Connect an account to import transactions.', amex:'American Express is not available in this version.', contact:'Contact us', contactDescription:'Request help connecting your bank account.', requestLabel:'Which bank would you like to connect?', send:'Send request', loading:'Loading…', connect:'Connect account', chooseBank:'Select a bank', manualSync:'Manual synchronization', settings:'Choose default categories for transactions that cannot be recognized.', bankAccount:'Bank account and consent expiry', wallet:'Wallet', category:'Default expense category', incomeCategory:'Default income category', model:'Model', currency:'Currency', payment:'Payment method', from:'From date', select:'Select', sync:'Synchronize', noConnections:'No connected accounts.', currencyHint:'Select the same currency as the bank account.', scheduleHint:'These settings are saved for scheduled synchronization.', unknownExpiry:'Expiry unavailable', requested:'Request sent.', connected:'Account connected.', failed:'The operation failed. Check the connection and try again.', cancelled:'Connection cancelled. Select the bank to start again.', result:'Imported: {imported}; already present: {duplicates}; skipped: {skipped}.'}
+  it: {intro:'Collega un conto per importare i movimenti.', amex:'American Express non è disponibile in questa versione.', contact:'Contattaci', contactDescription:'Richiedi assistenza per collegare il tuo conto.', requestLabel:'Quale banca vuoi collegare?', send:'Invia richiesta', loading:'Caricamento…', connect:'Collega conto', chooseBank:'Seleziona banca', manualSync:'Sincronizzazione manuale', settings:'Scegli le categorie predefinite per i movimenti non riconosciuti.', bankAccount:'Conto bancario e scadenza consenso', wallet:'Wallet', category:'Categoria predefinita spese', incomeCategory:'Categoria predefinita entrate', model:'Modello', currency:'Valuta', payment:'Metodo di pagamento', from:'Dal giorno', select:'Seleziona', sync:'Sincronizza', noConnections:'Nessun conto collegato.', currencyHint:'Seleziona la stessa valuta del conto bancario.', scheduleHint:'Le impostazioni vengono salvate per la sincronizzazione periodica.', unknownExpiry:'Scadenza non disponibile', requested:'Richiesta inviata.', connected:'Conto collegato.', relinked:'Conto ricollegato: il wallet associato è di nuovo sincronizzato.', failed:'Operazione non riuscita. Controlla il collegamento e riprova.', cancelled:'Collegamento annullato. Riparti dalla selezione della banca.', result:'Importati: {imported}; già presenti: {duplicates}; non importabili: {skipped}.'},
+  en: {intro:'Connect an account to import transactions.', amex:'American Express is not available in this version.', contact:'Contact us', contactDescription:'Request help connecting your bank account.', requestLabel:'Which bank would you like to connect?', send:'Send request', loading:'Loading…', connect:'Connect account', chooseBank:'Select a bank', manualSync:'Manual synchronization', settings:'Choose default categories for transactions that cannot be recognized.', bankAccount:'Bank account and consent expiry', wallet:'Wallet', category:'Default expense category', incomeCategory:'Default income category', model:'Model', currency:'Currency', payment:'Payment method', from:'From date', select:'Select', sync:'Synchronize', noConnections:'No connected accounts.', currencyHint:'Select the same currency as the bank account.', scheduleHint:'These settings are saved for scheduled synchronization.', unknownExpiry:'Expiry unavailable', requested:'Request sent.', connected:'Account connected.', relinked:'Account reconnected: its linked wallet is synchronized again.', failed:'The operation failed. Check the connection and try again.', cancelled:'Connection cancelled. Select the bank to start again.', result:'Imported: {imported}; already present: {duplicates}; skipped: {skipped}.'}
 };
 export default {
   components: { AlertModal },
-  setup() { return { api: new SyncApi(), core: new CoreService(), notification: new NotificationService(), settings: useAppSettings() }; },
+  setup() { return { api: new SyncApi(), core: new CoreService(), notification: new NotificationService(), settings: useAppSettings(), refreshApp: useRefreshStore() }; },
   data() { return { eligible:null, loading:true, busy:false, requestText:'', banks:[], connections:[], wallets:[], categories:[], currencies:[], paymentTypes:[], bank:'', selectedAccount:'', form:{account_id:null,category_id:null,income_category_id:null,currency_id:null,payment_type:null,date_from:new Date(Date.now()-30*86400000).toISOString().slice(0,10)} }; },
   computed: {
     text() { return messages[this.$i18n.locale] || messages.en; },
@@ -91,7 +92,12 @@ export default {
       this.eligible = (await this.api.call('eligibility')).eligible;
       if (!this.eligible) return;
       if (error) this.$refs.alertModal.show(this.text.cancelled, 'error');
-      else if (code && state) { await this.api.call('complete', {code, state}); this.$refs.alertModal.show(this.text.connected, 'success'); }
+      else if (code && state) {
+        const result = await this.api.call('complete', {code, state});
+        this.$refs.alertModal.show(result.relinked_wallets ? this.text.relinked : this.text.connected, 'success');
+        // Updates the wallets and the out of sync notice in the header.
+        this.refreshApp.set(true);
+      }
       await this.load();
     } catch (e) { this.$refs.alertModal.show(e.response?.data?.error || this.text.failed, 'error'); }
     finally { this.loading = false; }
@@ -117,6 +123,7 @@ export default {
           ? 'Sincronizzazione associata, ma il saldo bancario non è stato allineato. Riprova o controlla i log di Sync.'
           : 'Synchronization configured, but the bank balance was not aligned. Retry or check the Sync logs.';
         this.$refs.alertModal.show(result.balance_updated === false ? `${summary} ${balanceWarning}` : summary, result.balance_updated === false ? 'error' : 'success');
+        this.refreshApp.set(true);
       } catch (e) { this.$refs.alertModal.show(e.response?.data?.error || this.text.failed, 'error'); }
       finally { this.busy = false; }
     },

@@ -3,11 +3,13 @@
   <div class="relative bg-emerald-600 pb-32 pt-12">
     <AlertModal ref="syncAlert" />
     <div class="px-1 md:px-10 mx-auto w-full">
+      <OutOfSyncBanner :wallets="outOfSyncWallets" />
       <div id="statsWallet">
         <div class="px-2 flex overflow-x-auto mb-2" style="min-height: 100px;">
           <CardWallet v-for="w in wallets" :key="w.id" :statTitle="w.name" :statWallet="w.balance" :statColor="w.color"
             :statIdWallet="w.uuid" :currency="w.currency" :sync-available="syncedWalletIds.includes(Number(w.id))"
-            :syncing="syncingWalletIds.includes(Number(w.id))" :sync-label="syncLabel" @sync="syncWallet(w.id)"></CardWallet>
+            :syncing="syncingWalletIds.includes(Number(w.id))" :sync-label="syncLabel"
+            :out-of-sync="isOutOfSync(w.id)" :reconnect-label="reconnectLabel" @sync="syncWallet(w.id)"></CardWallet>
         </div>
         <!-- Card stats -->
         <div class="flex overflow-x-auto">
@@ -94,6 +96,7 @@ import { useRefreshStore } from "../../storage/refresh";
 import StatsService from '../../services/stats.service';
 import ApiService from '../../services/api.service';
 import AlertModal from '../GenericComponents/AlertModal.vue';
+import OutOfSyncBanner from './OutOfSyncBanner.vue';
 
 class WalletSyncApi extends ApiService {
   async call(action, data = {}) { return (await this.instance.post('/api/sync/' + action, data)).data; }
@@ -101,7 +104,7 @@ class WalletSyncApi extends ApiService {
 
 export default {
   components: {
-    CardStats, CardWallet, AlertModal
+    CardStats, CardWallet, AlertModal, OutOfSyncBanner
   },
   setup() {
     const refreshApp = useRefreshStore()
@@ -114,6 +117,7 @@ export default {
       wallets: [],
       syncedWalletIds: [],
       syncingWalletIds: [],
+      outOfSyncWallets: null,
       wallet: {
         statTitle: 0,
         statArrow: "up",
@@ -163,7 +167,8 @@ export default {
     }
   },
   computed: {
-    syncLabel() { return this.$i18n.locale === 'it' ? 'Sincronizza wallet' : 'Synchronize wallet'; }
+    syncLabel() { return this.$i18n.locale === 'it' ? 'Sincronizza wallet' : 'Synchronize wallet'; },
+    reconnectLabel() { return this.$i18n.locale === 'it' ? 'Non più sincronizzato: ricollega il conto' : 'No longer synchronized: reconnect the account'; }
   },
   mounted() {
     this.refreshApp.$subscribe((mutation, state) => {
@@ -175,12 +180,14 @@ export default {
     this.update()
   },
   methods: {
+    isOutOfSync(id) { return (this.outOfSyncWallets || []).some(wallet => wallet.id === Number(id)); },
     async loadSyncWallets() {
       try {
         const eligibility = await this.syncApi.call('eligibility');
         if (!eligibility.eligible) return;
         const result = await this.syncApi.call('connections');
         this.syncedWalletIds = (result.wallet_ids || []).map(Number);
+        this.outOfSyncWallets = result.out_of_sync_wallets || [];
       } catch (error) {
         this.syncedWalletIds = [];
       }
@@ -199,6 +206,8 @@ export default {
         this.update();
       } catch (error) {
         this.$refs.syncAlert.show(error.response?.data?.error || (this.$i18n.locale === 'it' ? 'Sincronizzazione non riuscita.' : 'Synchronization failed.'), 'error');
+        // The failure may have revealed that the bank consent is no longer valid.
+        this.loadSyncWallets();
       } finally {
         this.syncingWalletIds = this.syncingWalletIds.filter(value => value !== walletId);
       }
